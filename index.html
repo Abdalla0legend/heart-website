@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فاكر القلب؟</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: black;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        canvas {
+            max-width: 90vw;
+            max-height: 70vh;
+        }
+        h1 {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            text-align: center;
+            padding: 0 20px;
+            text-shadow: 0 0 10px red;
+            animation: glow 2s infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 10px red; }
+            to { text-shadow: 0 0 20px #ff4d4d, 0 0 30px #ff4d4d; }
+        }
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.8rem;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="heartCanvas"></canvas>
+    <h1>فاكر القلب اللي انت شوفته؟</h1>
+    <div class="footer">صنع بكل حب</div>
+
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // ضبط حجم الكانفاس ليتناسب مع الشاشة
+        function resize() {
+            const size = Math.min(window.innerWidth * 0.9, 500);
+            canvas.width = size;
+            canvas.height = size;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2 - (canvas.height * 0.05);
+        const scale = canvas.width / 40;
+
+        function heartX(t) {
+            return 16 * Math.pow(Math.sin(t), 3);
+        }
+
+        function heartY(t) {
+            return -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        }
+
+        let t = 0;
+        function draw() {
+            // تأثير التلاشي التدريجي للخطوط القديمة
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.03)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#ff0000';
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+
+            // رسم عدة خطوط في كل إطار لزيادة السرعة
+            for (let i = 0; i < 8; i++) {
+                const x = heartX(t) * scale + centerX;
+                const y = heartY(t) * scale + centerY;
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+
+                t += 0.05;
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>
